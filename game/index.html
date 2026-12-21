@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Keeper's Room — a one-room escape</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main id="stage" aria-label="The Keeper's Room, a one-room escape game">
+  <header id="hud">
+    <div class="brand"><span class="brand-mark">☾</span> THE KEEPER'S ROOM</div>
+    <div id="objective" role="status">Find a way out before dawn.</div>
+    <div class="hud-right">
+      <span id="lockCount" title="Door locks opened">🔒 0 / 3 locks</span>
+      <span id="clockHud" title="Time in the room">00:00</span>
+      <button id="hintBtn" type="button">💡 Hint</button>
+      <button id="soundBtn" type="button" aria-label="Toggle sound">🔊</button>
+      <button id="helpBtn" type="button" aria-label="How to play">?</button>
+    </div>
+  </header>
+
+  <section id="roomWrap">
+  <svg id="room" viewBox="0 0 1280 640" preserveAspectRatio="xMidYMid slice" role="img"
+       aria-label="One lighthouse keeper's room: bookshelf, round window, stopped clock, desk, painting, rug, and a door with a padlock, a keypad and symbol dials">
+    <defs>
+      <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#274b57"/><stop offset=".62" stop-color="#1d3944"/><stop offset="1" stop-color="#162c35"/>
+      </linearGradient>
+      <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#6d4a2f"/><stop offset="1" stop-color="#3f2a1a"/>
+      </linearGradient>
+      <radialGradient id="lampGlow" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#ffd98a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="night" cx=".5" cy=".38" r=".75">
+        <stop offset="0" stop-color="#31597e"/><stop offset="1" stop-color="#0d1d33"/>
+      </radialGradient>
+      <linearGradient id="doorWood" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#5a3d24"/><stop offset=".5" stop-color="#77522f"/><stop offset="1" stop-color="#4c331e"/>
+      </linearGradient>
+      <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffe3a3"/><stop offset=".55" stop-color="#ffb26b"/><stop offset="1" stop-color="#7fb2c9"/>
+      </linearGradient>
+    </defs>
+
+    <rect x="0" y="0" width="1280" height="472" fill="url(#wall)"/>
+    <rect x="0" y="438" width="1280" height="34" fill="#12262e"/>
+    <polygon points="0,472 1280,472 1280,640 0,640" fill="url(#floor)"/>
+    <g stroke="#2e1e11" stroke-width="3" opacity=".55">
+      <path d="M0 512 H1280 M0 556 H1280 M0 604 H1280"/>
+      <path d="M180 472 L60 640 M430 472 L380 640 M680 472 L700 640 M930 472 L1020 640 M1150 472 L1280 610"/>
+    </g>
+    <g fill="#ffffff" opacity=".05"><circle cx="250" cy="90" r="3"/><circle cx="760" cy="60" r="2.5"/><circle cx="900" cy="150" r="3"/><circle cx="520" cy="300" r="2"/></g>
+
+    <!-- bookshelf -->
+    <g class="hot" data-act="books" tabindex="0" role="button" aria-label="Bookshelf">
+      <rect class="ring" x="34" y="104" width="196" height="372" rx="10"/>
+      <rect x="44" y="114" width="176" height="352" rx="6" fill="#3a2817"/>
+      <g>
+        <rect x="56" y="140" width="22" height="86" fill="#a63d40"/><rect x="80" y="132" width="18" height="94" fill="#2e6f73"/>
+        <rect x="100" y="146" width="26" height="80" fill="#d9a441"/><rect x="128" y="136" width="18" height="90" fill="#5b4a8a"/>
+        <rect x="148" y="150" width="24" height="76" fill="#3f7d4e"/><rect x="174" y="140" width="20" height="86" fill="#b4652f"/>
+        <rect x="52" y="226" width="164" height="10" fill="#241708"/>
+        <rect x="58" y="252" width="20" height="82" fill="#31597e"/><rect x="80" y="244" width="24" height="90" fill="#8a3324"/>
+        <rect x="106" y="258" width="18" height="76" fill="#c9b458"/><rect x="126" y="248" width="22" height="86" fill="#276749"/>
+        <rect x="150" y="262" width="28" height="72" fill="#704214"/><rect x="180" y="252" width="18" height="82" fill="#6b4c9a"/>
+        <rect x="52" y="334" width="164" height="10" fill="#241708"/>
+        <rect x="60" y="362" width="52" height="66" rx="4" fill="#20313c"/><text x="86" y="402" class="svg-small" text-anchor="middle">TIDES</text>
+        <rect x="122" y="356" width="20" height="72" fill="#a63d40"/><rect x="144" y="366" width="24" height="62" fill="#2e6f73"/>
+        <rect x="172" y="358" width="20" height="70" fill="#d9a441"/>
+        <rect x="52" y="428" width="164" height="10" fill="#241708"/>
+      </g>
+      <text x="132" y="102" class="svg-label" text-anchor="middle">BOOKSHELF</text>
+    </g>
+
+    <!-- round window: moon, sea, stars -->
+    <g class="hot" data-act="window" tabindex="0" role="button" aria-label="Round window">
+      <rect class="ring" x="252" y="58" width="216" height="216" rx="108"/>
+      <circle cx="360" cy="166" r="102" fill="url(#night)" stroke="#8a6a3b" stroke-width="14"/>
+      <circle cx="322" cy="118" r="27" fill="#f4ead0"/><circle cx="334" cy="110" r="23" fill="#24425f" opacity=".85"/>
+      <g fill="#fff7d6"><circle cx="402" cy="98" r="3"/><circle cx="428" cy="140" r="2.4"/><circle cx="286" cy="176" r="2.4"/><circle cx="392" cy="176" r="2"/></g>
+      <path d="M262 222 Q300 204 338 222 T414 222 T458 222 L458 268 L262 268 Z" fill="#173d55"/>
+      <path d="M270 232 Q310 218 350 232 T430 232" fill="none" stroke="#9fd4e8" stroke-width="4" stroke-linecap="round"/>
+      <path d="M360 64 V268 M258 166 H462" stroke="#8a6a3b" stroke-width="8"/>
+    </g>
+
+    <!-- stopped clock: the keypad clue, hidden in plain sight -->
+    <g class="hot" data-act="clock" tabindex="0" role="button" aria-label="Stopped clock showing 7:25">
+      <rect class="ring" x="492" y="52" width="176" height="196" rx="88"/>
+      <circle cx="580" cy="142" r="82" fill="#f2e4c4" stroke="#6d4a2f" stroke-width="12"/>
+      <g class="clock-nums" text-anchor="middle">
+        <text x="580" y="88">12</text><text x="632" y="104">2</text><text x="646" y="150">3</text>
+        <text x="580" y="212">6</text><text x="514" y="150">9</text><text x="528" y="104">10</text>
+      </g>
+      <line x1="580" y1="142" x2="548" y2="177" stroke="#24313a" stroke-width="10" stroke-linecap="round"/>
+      <line x1="580" y1="142" x2="611" y2="196" stroke="#24313a" stroke-width="7" stroke-linecap="round"/>
+      <line id="secondHand" x1="580" y1="142" x2="580" y2="82" stroke="#b03a2e" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="580" cy="142" r="8" fill="#24313a"/>
+      <text x="580" y="252" class="svg-label" text-anchor="middle">STOPPED CLOCK</text>
+    </g>
+
+    <!-- painting: the dial clue, also in plain sight -->
+    <g class="hot" data-act="painting" tabindex="0" role="button" aria-label="Painting of a moon, a wave and a star">
+      <rect class="ring" x="692" y="74" width="196" height="168" rx="8"/>
+      <rect x="700" y="82" width="180" height="152" fill="#10222e" stroke="#b08a45" stroke-width="10"/>
+      <text x="744" y="158" class="paint-sym" text-anchor="middle">☾</text>
+      <text x="790" y="162" class="paint-sym wave" text-anchor="middle">≋</text>
+      <text x="836" y="158" class="paint-sym star" text-anchor="middle">★</text>
+      <path d="M716 202 Q756 184 796 202 T864 202" fill="none" stroke="#7fb2c9" stroke-width="5" stroke-linecap="round"/>
+      <text x="790" y="262" class="svg-label" text-anchor="middle">KEEPER'S PAINTING</text>
+    </g>
+
+    <!-- coat + crate dressing -->
+    <g class="hot" data-act="coat" tabindex="0" role="button" aria-label="Keeper's coat">
+      <rect class="ring" x="872" y="96" width="72" height="190" rx="10"/>
+      <path d="M908 108 L884 150 L892 272 L924 272 L932 150 Z" fill="#31456b"/>
+      <path d="M908 108 L896 170 L908 196 L920 170 Z" fill="#22334f"/>
+      <circle cx="908" cy="104" r="7" fill="#b08a45"/>
+    </g>
+
+    <!-- desk, drawer, plant, lamp -->
+    <g>
+      <rect x="296" y="392" width="368" height="22" rx="5" fill="#77522f"/>
+      <rect x="314" y="414" width="22" height="126" fill="#4c331e"/><rect x="624" y="414" width="22" height="126" fill="#4c331e"/>
+      <rect x="336" y="414" width="120" height="86" fill="#5a3d24"/>
+    </g>
+    <g class="hot" data-act="drawer" tabindex="0" role="button" aria-label="Locked desk drawer">
+      <rect class="ring" x="460" y="408" width="198" height="100" rx="8"/>
+      <rect id="drawerFront" x="468" y="416" width="182" height="84" rx="6" fill="#6d4a2f" stroke="#3a2817" stroke-width="4"/>
+      <rect id="drawerGap" x="468" y="416" width="182" height="14" fill="#1c1208" opacity="0"/>
+      <circle cx="559" cy="458" r="13" fill="#2b2b2b"/><circle id="drawerKeyhole" cx="559" cy="458" r="5" fill="#d9a441"/>
+      <text x="559" y="528" class="svg-label" text-anchor="middle">DESK DRAWER</text>
+    </g>
+    <g class="hot" data-act="plant" tabindex="0" role="button" aria-label="Plant pot on the desk">
+      <rect class="ring" x="322" y="292" width="104" height="104" rx="10"/>
+      <g stroke="#3f7d4e" stroke-width="7" stroke-linecap="round" fill="none">
+        <path d="M374 356 Q350 318 326 312"/><path d="M374 356 Q374 312 392 298"/><path d="M374 356 Q402 326 420 330"/>
+      </g>
+      <g fill="#57a773"><ellipse cx="326" cy="308" rx="17" ry="9" transform="rotate(-28 326 308)"/>
+      <ellipse cx="394" cy="294" rx="17" ry="9" transform="rotate(-52 394 294)"/>
+      <ellipse cx="422" cy="330" rx="16" ry="9" transform="rotate(18 422 330)"/></g>
+      <path d="M340 356 H408 L398 394 H350 Z" fill="#b4652f"/>
+      <path id="tinyKeyGlint" d="M388 348 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z" fill="#ffe58a" class="glint"/>
+      
+    </g>
+    <g class="hot" data-act="lamp" tabindex="0" role="button" aria-label="Desk lamp">
+      <rect class="ring" x="560" y="282" width="112" height="114" rx="10"/>
+      <circle id="lampHalo" cx="616" cy="330" r="74" fill="url(#lampGlow)"/>
+      <path d="M584 344 L648 344 L632 302 L600 302 Z" fill="#d9a441"/>
+      <rect x="610" y="344" width="10" height="42" fill="#2b2b2b"/><rect x="590" y="386" width="50" height="8" rx="4" fill="#2b2b2b"/>
+    </g>
+    <g class="hot" data-act="mug" tabindex="0" role="button" aria-label="Cold mug of tea">
+      <rect class="ring" x="492" y="350" width="58" height="48" rx="8"/>
+      <rect x="502" y="358" width="34" height="34" rx="5" fill="#a63d40"/>
+      <path d="M536 366 q18 8 0 18" fill="none" stroke="#a63d40" stroke-width="6"/>
+    </g>
+
+    <!-- vent -->
+    <g class="hot" data-act="vent" tabindex="0" role="button" aria-label="Wall vent with four screws">
+      <rect class="ring" x="238" y="392" width="104" height="92" rx="8"/>
+      <rect id="ventCover" x="246" y="400" width="88" height="76" rx="6" fill="#46606b" stroke="#22343c" stroke-width="4"/>
+      <g id="ventSlats" stroke="#22343c" stroke-width="6"><path d="M256 420 H324 M256 438 H324 M256 456 H324"/></g>
+      <g id="ventScrews" fill="#d9d9d9"><circle cx="256" cy="410" r="5"/><circle cx="324" cy="410" r="5"/><circle cx="256" cy="466" r="5"/><circle cx="324" cy="466" r="5"/></g>
+      <text x="290" y="504" class="svg-label" text-anchor="middle">VENT</text>
+    </g>
+
+    <!-- orrery on a pedestal -->
+    <g class="hot" data-act="orrery" tabindex="0" role="button" aria-label="Brass orrery with a crank socket">
+      <rect class="ring" x="688" y="282" width="210" height="262" rx="10"/>
+      <rect x="724" y="452" width="138" height="18" rx="5" fill="#5a3d24"/>
+      <rect x="778" y="470" width="30" height="66" fill="#3a2817"/>
+      <rect id="orreryBox" x="738" y="410" width="110" height="44" rx="7" fill="#77522f" stroke="#3a2817" stroke-width="4"/>
+      <rect id="orreryGap" x="738" y="410" width="110" height="12" fill="#ffe58a" opacity="0"/>
+      <g id="orreryRings" fill="none" stroke="#d9a441" stroke-width="5">
+        <ellipse cx="793" cy="348" rx="86" ry="30"/><ellipse cx="793" cy="348" rx="58" ry="58"/>
+        <ellipse cx="793" cy="348" rx="30" ry="86"/>
+      </g>
+      <circle cx="793" cy="348" r="21" fill="#f2c14e"/>
+      <circle cx="879" cy="348" r="11" fill="#7fb2c9"/><circle cx="793" cy="262" r="9" fill="#a63d40"/>
+      <circle cx="735" cy="348" r="8" fill="#57a773"/>
+      <circle id="crankSocket" cx="862" cy="432" r="12" fill="#2b2b2b"/><circle cx="862" cy="432" r="5" fill="#d9d9d9"/>
+      <text x="793" y="544" class="svg-label" text-anchor="middle">ORRERY</text>
+    </g>
+
+    <!-- rug with the symbol border + sleeping cat -->
+    <g class="hot" data-act="rug" tabindex="0" role="button" aria-label="Rug with a moon, wave and star border">
+      <polygon class="ring" points="356,548 918,548 978,632 296,632"/>
+      <polygon points="366,552 908,552 962,628 312,628" fill="#5e2f3a"/>
+      <polygon points="396,562 884,562 922,618 352,618" fill="#74404d"/>
+      <text x="622" y="606" class="rug-sym" text-anchor="middle">☾</text>
+      <text x="702" y="610" class="rug-sym" text-anchor="middle">≋</text>
+      <text x="782" y="606" class="rug-sym" text-anchor="middle">★</text>
+    </g>
+    <g class="hot" data-act="cat" tabindex="0" role="button" aria-label="Sleeping cat">
+      <rect class="ring" x="424" y="548" width="122" height="66" rx="30"/>
+      <ellipse cx="486" cy="592" rx="52" ry="24" fill="#2e3440"/>
+      <circle cx="442" cy="580" r="21" fill="#2e3440"/>
+      <path d="M428 566 l-4 -16 15 9 M452 564 l6 -15 10 13" fill="#2e3440"/>
+      <path id="catTail" d="M534 596 q34 -4 30 -30" fill="none" stroke="#2e3440" stroke-width="11" stroke-linecap="round"/>
+      <path d="M432 582 q6 5 12 0" stroke="#f2e4c4" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <text x="470" y="552" class="zzz">z z</text>
+    </g>
+
+    <!-- the door and its three locks -->
+    <g id="doorGroup">
+      <path d="M952 566 V150 Q952 52 1052 52 Q1152 52 1152 150 V566 Z" fill="url(#doorWood)" stroke="#2e1e11" stroke-width="8"/>
+      <path id="doorOpening" d="M970 566 V158 Q970 72 1052 72 Q1134 72 1134 158 V566 Z" fill="url(#dawn)" opacity="0"/>
+      <g stroke="#3a2817" stroke-width="4" opacity=".7"><path d="M1002 84 V566 M1052 66 V566 M1102 84 V566"/></g>
+      <circle cx="1124" cy="330" r="13" fill="#d9a441"/>
+      <text x="1052" y="40" class="door-title" text-anchor="middle">THE ONLY DOOR</text>
+    </g>
+    <g class="hot" data-act="padlock" tabindex="0" role="button" aria-label="Lock one: a heavy padlock">
+      <rect class="ring" x="984" y="150" width="136" height="118" rx="10"/>
+      <path id="padlockShackle" d="M1022 214 V188 a30 30 0 0 1 60 0 V214" fill="none" stroke="#c7ccd1" stroke-width="13"/>
+      <rect x="1006" y="210" width="92" height="52" rx="10" fill="#8a6a3b" stroke="#5a431f" stroke-width="4"/>
+      <circle cx="1052" cy="232" r="9" fill="#2b2b2b"/><rect x="1048" y="232" width="8" height="16" fill="#2b2b2b"/>
+      <text x="1052" y="142" class="lock-label" text-anchor="middle">LOCK 1 · PADLOCK</text>
+      <text id="padlockState" x="1052" y="284" class="lock-state" text-anchor="middle">LOCKED</text>
+    </g>
+    <g class="hot" data-act="keypad" tabindex="0" role="button" aria-label="Lock two: a four digit keypad">
+      <rect class="ring" x="984" y="296" width="136" height="128" rx="10"/>
+      <rect x="1002" y="318" width="100" height="96" rx="10" fill="#22343c" stroke="#0e1a20" stroke-width="4"/>
+      <rect x="1014" y="328" width="76" height="24" rx="4" fill="#bfe3c8"/>
+      <text id="miniKeypad" x="1052" y="347" class="mini-code" text-anchor="middle">• • • •</text>
+      <g fill="#e8eef2">
+        <circle cx="1028" cy="368" r="8"/><circle cx="1052" cy="368" r="8"/><circle cx="1076" cy="368" r="8"/>
+        <circle cx="1028" cy="390" r="8"/><circle cx="1052" cy="390" r="8"/><circle cx="1076" cy="390" r="8"/>
+        <circle cx="1028" cy="412" r="8"/><circle cx="1052" cy="412" r="8"/><circle cx="1076" cy="412" r="8"/>
+      </g>
+      <text x="1052" y="310" class="lock-label" text-anchor="middle">LOCK 2 · KEYPAD</text>
+      <text id="keypadState" x="1052" y="440" class="lock-state" text-anchor="middle">LOCKED</text>
+    </g>
+    <g class="hot" data-act="dials" tabindex="0" role="button" aria-label="Lock three: three symbol dials">
+      <rect class="ring" x="960" y="452" width="184" height="104" rx="10"/>
+      <g>
+        <circle cx="1000" cy="512" r="27" fill="#f2e4c4" stroke="#8a6a3b" stroke-width="6"/>
+        <circle cx="1052" cy="512" r="27" fill="#f2e4c4" stroke="#8a6a3b" stroke-width="6"/>
+        <circle cx="1104" cy="512" r="27" fill="#f2e4c4" stroke="#8a6a3b" stroke-width="6"/>
+        <text id="dial0" x="1000" y="524" class="dial-sym" text-anchor="middle">☀</text>
+        <text id="dial1" x="1052" y="524" class="dial-sym" text-anchor="middle">⚓</text>
+        <text id="dial2" x="1104" y="524" class="dial-sym" text-anchor="middle">♦</text>
+      </g>
+      <text x="1052" y="466" class="lock-label" text-anchor="middle">LOCK 3 · SYMBOL DIALS</text>
+      <text id="dialState" x="1052" y="582" class="lock-state" text-anchor="middle">LOCKED</text>
+    </g>
+    <g class="hot" data-act="door" tabindex="0" role="button" aria-label="Try the door handle">
+      <rect class="ring" x="1108" y="300" width="52" height="70" rx="10"/>
+    </g>
+  </svg>
+  </section>
+
+  <div id="message" role="status" aria-live="polite">The keeper locked you in “for your own good”. Dawn is coming. Get out.</div>
+
+  <footer id="inventoryBar">
+    <div class="inv-title">INVENTORY<br><span>click an item, then use it</span></div>
+    <div id="inventory" aria-label="Inventory of found items"></div>
+    <div id="selectedInfo">Nothing selected</div>
+  </footer>
+
+  <div id="startOverlay" class="overlay">
+    <div class="panel start-panel">
+      <div class="kicker">A ONE-ROOM ESCAPE · 5–10 MINUTES</div>
+      <h1>The Keeper's<br>Room</h1>
+      <p>The lighthouse keeper has locked you in until dawn — for your own good, he says.
+         One room. Three locks. Every clue is already in plain sight.</p>
+      <ul>
+        <li>🖱️ Click anything that catches your eye.</li>
+        <li>🎒 Found items go to your inventory below.</li>
+        <li>🔒 Open the padlock, the keypad and the symbol dials.</li>
+      </ul>
+      <button id="beginBtn" class="big-btn" type="button">Begin the escape →</button>
+    </div>
+  </div>
+
+  <div id="escapeOverlay" class="overlay hidden">
+    <div class="panel escape-panel">
+      <div class="kicker">THE DOOR SWINGS OPEN</div>
+      <h1>You escaped<br>at dawn ☀</h1>
+      <p id="escapeStats">Out in 00:00, with 0 hints.</p>
+      <p class="small">The keeper is asleep by the lamp, snoring. The cat watches you go, unimpressed.</p>
+      <button id="againBtn" class="big-btn" type="button">Play again</button>
+    </div>
+  </div>
+
+  <div id="modalBackdrop" class="hidden">
+    <div id="noteModal" class="modal hidden" role="dialog" aria-label="The keeper's note">
+      <h2>📝 The keeper's note</h2>
+      <p class="hand">“If you're reading this, mind the cat.<br>
+      The door code is the time the clock stopped —<br>
+      I never did get it mended.<br>
+      And the dials want what the painting shows,<br>
+      left to right. — E.”</p>
+      <button class="big-btn close-modal" type="button">Put the note away</button>
+    </div>
+
+    <div id="keypadModal" class="modal hidden" role="dialog" aria-label="Door keypad, lock two">
+      <h2>🔢 Lock 2 · Keypad</h2>
+      <p class="small">Four digits. The keeper says the code is a time of day.</p>
+      <div id="keypadDisplay">• • • •</div>
+      <div id="keypadGrid"></div>
+      <div class="row">
+        <button id="keypadClear" type="button">Clear</button>
+        <button id="keypadEnter" class="big-btn" type="button">Enter</button>
+        <button class="close-modal" type="button">Step back</button>
+      </div>
+    </div>
+
+    <div id="dialModal" class="modal hidden" role="dialog" aria-label="Symbol dials, lock three">
+      <h2>☾ ≋ ★ &nbsp;Lock 3 · Symbol dials</h2>
+      <p class="small">Click a dial to turn it. Three symbols, in the right order.</p>
+      <div id="dialRow"></div>
+      <div class="row"><button class="close-modal" type="button">Step back</button></div>
+    </div>
+
+    <div id="helpModal" class="modal hidden" role="dialog" aria-label="How to play">
+      <h2>How to play</h2>
+      <p>Click objects in the room to search them. Items you find appear in the inventory bar.
+         Click an item to select it, then click where to use it — or just click a lock while
+         carrying the right thing. Open all three door locks, then click the door handle.</p>
+      <p>Stuck? The Hint button nudges you, one step at a time. Keyboard: Tab to move,
+         Enter to click, digits work on the keypad, Esc closes panels.</p>
+      <button class="big-btn close-modal" type="button">Back to the room</button>
+    </div>
+  </div>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
